@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для Никуси ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to bottom, #ffb3c6, #ffcad4, #ffe5ec);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Анимация облаков на небе */
+        .sky-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 100px;
+            animation: floatClouds 35s linear infinite;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 50%;
+        }
+
+        .cloud-1 { width: 170px; height: 60px; top: 15%; left: -200px; animation-duration: 38s; }
+        .cloud-1::before { width: 80px; height: 80px; top: -40px; left: 30px; }
+        .cloud-1::after { width: 60px; height: 60px; top: -30px; left: 90px; }
+
+        .cloud-2 { width: 230px; height: 75px; top: 40%; left: -300px; animation-duration: 48s; animation-delay: 5s; opacity: 0.5; }
+        .cloud-2::before { width: 100px; height: 100px; top: -50px; left: 40px; }
+        .cloud-2::after { width: 80px; height: 80px; top: -35px; left: 110px; }
+
+        .cloud-3 { width: 140px; height: 50px; top: 70%; left: -200px; animation-duration: 28s; animation-delay: 12s; }
+        .cloud-3::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud-3::after { width: 50px; height: 50px; top: -20px; left: 65px; }
+
+        @keyframes floatClouds {
+            0% { left: -300px; }
+            100% { left: 100vw; }
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: blink 2s infinite ease-in-out;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Контейнер */
+        .container {
+            position: relative;
+            z-index: 2;
+            cursor: pointer;
+            perspective: 1500px;
+            margin-bottom: 20px;
+        }
+
+        /* Конверт */
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background-color: #ff4d6d;
+            position: relative;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 20px 40px rgba(230, 57, 70, 0.25);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Крышка конверта */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #ff758f;
+            transform-origin: top;
+            z-index: 3;
+            /* Медленное открытие крышки: длится 1.2 секунды */
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .envelope-text {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+            z-index: 2;
+            margin-top: 40px;
+            transition: opacity 0.8s ease;
+        }
+
+        /* Письмо с признанием */
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 270px;
+            height: 180px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            z-index: 1;
+            padding: 25px 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            /* Задержка выхода письма, чтобы сначала открылась крышка */
+            transition: transform 1.8s cubic-bezier(0.34, 1.56, 0.64, 1) 1.0s, 
+                        opacity 1.5s ease 1.0s,
+                        height 1.5s ease 1.0s;
+        }
+
+        .letter h1 {
+            color: #ff4d6d;
+            margin: 0 0 12px 0;
+            font-size: 22px;
+        }
+
+        .letter p {
+            color: #4a4a4a;
+            font-size: 15px;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        /* --- Пошаговая плавная анимация при открытии --- */
+        
+        /* 1. Крышка откидывается назад */
+        .container.open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        /* 2. Конверт плавно опускается вниз */
+        .container.open .envelope {
+            transform: translateY(100px);
+        }
+
+        /* 3. Текст на конверте плавно исчезает */
+        .container.open .envelope-text {
+            opacity: 0.3;
+        }
+
+        /* 4. Письмо медленно и плавно вылетает вверх и увеличивается */
+        .container.open .letter {
+            opacity: 1;
+            transform: translateY(-160px) scale(1.15);
+            z-index: 4;
+            height: auto;
+            min-height: 240px;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: -40px;
+            width: 100%;
+            text-align: center;
+            color: #ff4d6d;
+            font-weight: 600;
+            animation: pulse 1.5s infinite;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
+            transition: opacity 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        /* Контейнер шкалы прогресса */
+        .progress-container {
+            width: 260px;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            position: relative;
+            z-index: 5;
+            margin-top: 140px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        /* Сама заполняющаяся шкала */
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(to right, #ff758f, #ff4d6d);
+            border-radius: 10px;
+            /* Плавное заполнение шкалы синхронно с анимацией (общая длительность 2.8с) */
+            transition: width 2.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #ff4d6d;
+            margin-top: 6px;
+            font-weight: 600;
+            z-index: 5;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sky-bg" id="skyBg">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+        <div class="cloud cloud-3"></div>
+    </div>
+
+    <div class="container" onclick="toggleEnvelope(this)">
+        <div class="envelope">
+            <div class="envelope-text">Никусе ✨</div>
+            <div class="hint">Нажми, чтобы открыть письмо</div>
+        </div>
+        <div class="letter">
+            <h1>Ника, я люблю тебя! ❤️</h1>
+            <p>Ты самая особенная, удивительная и прекрасная девочка. Мой мир становится ярче, когда ты рядом. Спасибо тебе за то, что ты есть!</p>
+        </div>
+    </div>
+
+    <!-- Шкала прогресса открытия -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText">Конверт запечатан</div>
+
+    <script>
+        function toggleEnvelope(container) {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const hint = container.querySelector('.hint');
+            
+            container.classList.toggle('open');
+            
+            if(container.classList.contains('open')) {
+                hint.style.opacity = '0';
+                progressBar.style.width = '100%';
+                
+                // Постепенное изменение текста статуса шкалы
+                progressText.innerText = 'Распаковка конверта...';
+                
+                setTimeout(() => {
+                    if(container.classList.contains('open')) {
+                        progressText.innerText = 'Достаю письмо...';
+                    }
+                }, 1200);
+
+                setTimeout(() => {
+                    if(container.classList.contains('open')) {
+                        progressText.innerText = 'Открыто ❤️';
+                    }
+                }, 2600);
+
+            } else {
+                hint.style.opacity = '1';
+                progressBar.style.width = '0%';
+                progressText.innerText = 'Конверт запечатан';
+            }
+        }
+
+        // Генерация мерцающих звезд на небе
+        const sky = document.getElementById('skyBg');
+        for (let i = 0; i < 25; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
